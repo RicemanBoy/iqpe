@@ -67,7 +67,7 @@ def convert(bin: str):                  #konvertiert den bitstring in decimal, e
             n += 1/2**(i+1)
     return n
 
-def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0, post = False, path = "", denseqec = False):       #only exact angles!  denseqec: QEC after every logical gate (only with qec = True)
+def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0, path = "", denseqec = False):       #only exact angles!  denseqec: QEC after every logical gate (only with qec = True)
     n = 15
     angle = np.linspace(0,1,n+2)
     angle = np.delete(angle, [n+1])
@@ -123,14 +123,6 @@ def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0
                         bitstring += "1"
                         rots.append(0.5)
                         break
-                    if not post:
-                        if np.random.rand() < 0.5:
-                            bitstring += "0"
-                            break
-                        else:
-                            bitstring += "1"
-                            rots.append(0.5)
-                            break
                     counter += 1
                     print("Angle {}, {}% errorrate, Iteration {}: {} Repetition".format(2*o+1, noise*100, t, counter))
                     del self
