@@ -915,13 +915,6 @@ class RepCode_z:      #Phaseflip protected repetition code
     def x(self, pos: int):
         self.qc.x(self.n*pos)
     
-    def h_nft(self, pos: int):
-        for i in range(self.n - 1):
-            self.qc.cx(self.n*pos + i + 1, self.n*pos)
-        self.qc.h(self.n*pos)
-        for i in range(self.n - 1):
-            self.qc.cx(self.n*pos + i + 1, self.n*pos)
-
     def h(self, pos: int):
         self.magiccounter += 1
         for i in range(2):
@@ -953,24 +946,6 @@ class RepCode_z:      #Phaseflip protected repetition code
     def rx(self, pos: int, angle: float):
         i = np.random.randint(0,2)
         self.qc.rx(angle, self.n*pos+i)
-
-    def sqrt_x(self, pos: int):
-        i = np.random.randint(0,self.n-1)
-        self.qc.rx(np.pi/2, self.n*pos+i)
-
-    def sqrt_xdg(self, pos: int):
-        i = np.random.randint(0,self.n-1)
-        self.qc.rx(-np.pi/2, self.n*pos+i)
-
-    def sqrt2_x(self, pos: int):
-        self.magiccounter += 1
-        i = np.random.randint(0,self.n-1)
-        self.qc.rx(np.pi/4, self.n*pos+i)
-
-    def sqrt2_xdg(self, pos: int):
-        self.magiccounter += 1
-        i = np.random.randint(0,self.n-1)
-        self.qc.rx(-np.pi/4, self.n*pos+i)
 
     def adj_ry_pi_2(self):
         #implements ry(-pi/2). more or less accurate
@@ -1199,49 +1174,6 @@ class RepCode_z:      #Phaseflip protected repetition code
     def cu_ramsey_htoff(self, gate: list):
             self.u2_htoff(0, gate=gate)
             self.u2_htoff(0, gate=gate)
-
-    def qec_statevector(self, pos: int):
-        anc = self.qc.num_qubits - 1
-        self.qec_counter += 1
-
-        self.qc.reset(anc)
-        self.qc.h(anc)
-        self.qc.cx(anc, 3*pos + 0)
-        self.qc.cx(anc, 3*pos + 1)
-        self.qc.h(anc)
-        self.qc.id(anc)
-        self.qc.measure(anc, self.qecc[0])
-
-        self.qc.reset(anc)
-        self.qc.h(anc)
-        self.qc.cx(anc, 3*pos + 1)
-        self.qc.cx(anc, 3*pos + 2)
-        self.qc.h(anc)
-        self.qc.id(anc)
-        self.qc.measure(anc, self.qecc[1])
-
-        self.qc.save_statevector(label="psi")
-        sim = AerSimulator(method="statevector", noise_model = self.noise_model)
-        result = sim.run(self.qc, shots=1).result()
-        psi_full = result.data(0)["psi"]
-
-        bit = list(result.get_counts().keys())[0]           #Das ist das gesamte klassische Register, z.B. 0100...0101 , Achtung: Ganz rechts ist der erste Bit und ganz links der letzte Bit!
-
-        qr2 = QuantumRegister(self.n*(self.logicalq+2)+3, "q")         #Qcirq+ClassicalRegister für H_L/QEC wiederherstellen und weitermachen
-        self.qc = QuantumCircuit(qr2)
-        self.qc.add_register(self.qecc)
-        self.qc.set_statevector(psi_full)
-
-        del psi_full
-
-        #Nur die letzten 2 Bits nehmen, da wir nur 2 Stabilizer haben
-
-        if bit[1:] == "01":                                     #S_0    strike
-            self.qc.z(3*pos)
-        elif bit[1:] == "11":                                   #S_0 S_1        strike
-            self.qc.z(3*pos + 1)
-        elif bit[1:] == "10":                                   #S_1        strike
-            self.qc.z(3*pos + 2)
 
     def qec(self, pos: int):
         if self.n == 5:
