@@ -164,14 +164,19 @@ def gates(qc:QuantumCircuit):
     return print("Amount of gates in this circuit: ", sum(hmm.values()), " with depth ", qc.depth())
     #return print(hmm)
 
-def gate_depth_count(qc:QuantumCircuit):
-    hmm = dict(qc.count_ops())
-    hmm["reset"] = 0
-    # hmm["measure"] = 0
-    # hmm["if_else"] = 0
-    hmm["id"] = 0
-    hmm["swap"] = 0
-    return (sum(hmm.values()), qc.depth())
+# def gate_depth_count(qc:QuantumCircuit):
+#     hmm = dict(qc.count_ops())
+#     hmm["reset"] = 0
+#     # hmm["measure"] = 0
+#     # hmm["if_else"] = 0
+#     hmm["id"] = 0
+#     hmm["swap"] = 0
+#     return (sum(hmm.values()), qc.depth())
+
+def gate_depth_count(qc: QuantumCircuit):
+    EXCLUDE = {"reset", "id", "swap", "barrier"}  # add "measure", "if_else", ... as needed
+    keep = lambda inst: inst.operation.name not in EXCLUDE
+    return qc.size(filter_function=keep), qc.depth(filter_function=keep)
 
 def convert(bin: str):                  #konvertiert den bitstring in decimal, e.g. 0110 = 0.375
     k = list(bin)
