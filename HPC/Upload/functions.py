@@ -9,7 +9,7 @@ import numpy as np
 def gen_data(name):                           #code OG
     # p = [6.2e-3]
     # p = [10**(-i-1) for i in range(7)][1:]
-    p = np.linspace(0.004,0.008,10)
+    # p = np.linspace(0.004,0.008,10)
     y, y_qec = [],[]
     err, err_qec = [], []
 
