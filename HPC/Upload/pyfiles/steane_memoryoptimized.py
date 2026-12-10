@@ -338,7 +338,7 @@ def convert(bin: str):                  #konvertiert den bitstring in decimal, e
             n += 1/2**(i+1)
     return n
 
-def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0, path = "", denseqec = False):       #only exact angles!  denseqec: QEC after every logical gate (only with qec = True)
+def avg7_ramsey(iter: int, noise: float, qec = False, k = 1, bias = 0, path = "", denseqec = False):       #only exact angles!  denseqec: QEC after every logical gate (only with qec = True)
     n = 15
     angle = np.linspace(0,1,n+2)
     angle = np.delete(angle, [n+1])
@@ -349,22 +349,17 @@ def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0
         for line in file:
             a.append(list(map(str, line.strip().split(","))))
     
-    y = 0
+    y = 0; howmanyangles = 1
     y_list, bruh1 = [], []
     for _ in range(k):
-        for o in range(7):
+        for o in range(howmanyangles):
             gatecount = 0; bitstring = ""; rots = []
             start = time.perf_counter()
             for t in range(iter):
                 rots = [k*0.5 for k in rots]
                 counter = 0
                 while True:
-                    if code == "steane":
-                        self = Steane7q(1, 1, noise=noise)
-                    else:
-                        print("Error hahaha")
-                        return
-
+                    self = Steane7q(1, 1, noise=noise)
                     self.err = qec
                     self.denseqec = qec and denseqec
                     self.h(pos=0)
@@ -385,7 +380,8 @@ def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0
                     gatecount += gates(self.qc)
 
                     self.countallgates = tuple(map(sum,zip(self.countallgates, gate_depth_count(self.qc))))
-                    print("Amount of gates in iteration {}: ".format(t), self.countallgates[0], " with depth ", self.countallgates[1])
+                    # avg_SEperQEC = self.SE_counter/self.qec_counter
+                    print("Amount of gates in iteration {}: ".format(t), self.countallgates[0], " gates with depth ", self.countallgates[1], " ({} rounds of SE)".format(self.SE_counter))
                     self.close()                    #free the statevector before the next Steane7q is created
 
 
@@ -406,7 +402,7 @@ def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0
             elapsed = time.perf_counter() - start
             print("Performance {}for angle {}: {} ({:.2f}s)".format("(QEC) " if qec else "", 2*o+1, diff, elapsed),"\n")
             bruh1.append(diff), y_list.append(diff)
-    y = y/(7*k)
+    y = y/(howmanyangles*k)
     arg = 0
     for i in range(len(bruh1)):
         arg += (y-bruh1[i])**2
@@ -474,6 +470,7 @@ class Steane7q:
         self.err = False
         self.denseqec = False               #True: QEC cycle after every logical gate except X/Z, see _dense_qec()
         self.qec_counter = 0
+        self.SE_counter = 0
         self.magiccounter = 0
         self.magic_rejects = 0              #rejected attempts of the magic state factory in _prep_magic_A()
 
@@ -1044,7 +1041,6 @@ class Steane7q:
 
 ################################# Neues FTQEC Procol based on arxiv:1708.02246, page 5, "Flag 1-FTEC Protocol" ##########################
     def flagsyndrome(self, pos: int):
-        self.qec_counter += 1
         flags = ClassicalRegister(6)
         self.qc.add_register(flags)
         anc = self.qc.num_qubits - 1
@@ -1152,7 +1148,7 @@ class Steane7q:
     def _flag_round(self, pos: int):
         #one round of syndrome extraction with the 1-flag circuits --> (flags, syndrome, bitstring, None)
         #(the last entry used to be the Aer result, the bits are now read directly from the one statevector)
-        flags = self.flagsyndrome(pos=pos)
+        flags = self.flagsyndrome(pos=pos); self.SE_counter += 1
         self.countallgates = tuple(map(sum,zip(self.countallgates,gate_depth_count(self.qc))))
 
         bitstring = self.qc.bitstring()             #same string as the one key of the 1-shot counts
@@ -1195,7 +1191,7 @@ class Steane7q:
     def syndrome(self, pos: int):
         #unflagged syndrome measurement, measure only. The outcome is read out classically (so it can be
         #fed into a lookup table) instead of being corrected in the circuit like in qec().
-        self.qec_counter += 1
+        self.SE_counter += 1 
         anc = self.qc.num_qubits - 1
         self.qc.reset(anc)
         ##################################Z-Stabilizers##########################################
@@ -1269,7 +1265,7 @@ class Steane7q:
         #Otherwise the syndrome is measured again with the non-flag circuits and X and Z errors are decoded separately,
         #the flags of the first round tell the hook errors apart from E_min(s).
         flags, syndrome_r1, bitstring, result = self._flag_round(pos=pos)
-        self.reset_qec(result)
+        self.reset_qec(result); self.qec_counter += 1
 
         if flags.count("1") == 0 and syndrome_r1.count("1") == 0:
             return

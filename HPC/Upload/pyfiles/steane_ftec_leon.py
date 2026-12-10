@@ -67,7 +67,7 @@ def convert(bin: str):                  #konvertiert den bitstring in decimal, e
             n += 1/2**(i+1)
     return n
 
-def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0, path = "", denseqec = False):       #only exact angles!  denseqec: QEC after every logical gate (only with qec = True)
+def avg7_ramsey(iter: int, noise: float, qec = False, k = 1, bias = 0, path = "", denseqec = False):       #only exact angles!  denseqec: QEC after every logical gate (only with qec = True)
     n = 15
     angle = np.linspace(0,1,n+2)
     angle = np.delete(angle, [n+1])
@@ -78,22 +78,17 @@ def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0
         for line in file:
             a.append(list(map(str, line.strip().split(","))))
     
-    y = 0
+    y = 0; howmanyangles = 1
     y_list, bruh1 = [], []
     for _ in range(k):
-        for o in range(7):
+        for o in range(howmanyangles):
             gatecount = 0; bitstring = ""; rots = []
             start = time.perf_counter()
             for t in range(iter):
                 rots = [k*0.5 for k in rots]
                 counter = 0
                 while True:
-                    if code == "steane":
-                        self = Steane7q(1, 1, noise=noise)
-                    else:
-                        print("Error hahaha")
-                        return
-
+                    self = Steane7q(1, 1, noise=noise)
                     self.err = qec
                     self.denseqec = qec and denseqec
                     self.h(pos=0)
@@ -133,7 +128,7 @@ def avg7_ramsey(code: str, iter: int, noise: float, qec = False, k = 1, bias = 0
             elapsed = time.perf_counter() - start
             print("Performance {}for angle {}: {} ({:.2f}s)".format("(QEC) " if qec else "", 2*o+1, diff, elapsed),"\n")
             bruh1.append(diff), y_list.append(diff)
-    y = y/(7*k)
+    y = y/(howmanyangles*k)
     arg = 0
     for i in range(len(bruh1)):
         arg += (y-bruh1[i])**2
