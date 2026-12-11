@@ -109,7 +109,7 @@ def avg7_ramsey(iter: int, noise: float, qec = False, k = 1, bias = 0, path = ""
                     gatecount += gates(self.qc)
 
                     self.countallgates = tuple(map(sum,zip(self.countallgates, gate_depth_count(self.qc))))
-                    print("Amount of gates in iteration {}: ".format(t), self.countallgates[0], " with depth ", self.countallgates[1])
+                    print("Amount of gates in iteration {}: ".format(t), self.countallgates[0], " with depth ", self.countallgates[1], " ({} rounds of SE)".format(self.SE_counter))
             
                     if self.zeros == 1:
                         bitstring += "0"
@@ -197,6 +197,7 @@ class Steane7q:
         self.denseqec = False               #True: QEC cycle after every logical gate except X/Z, see _dense_qec()
         self.qec_counter = 0
         self.magiccounter = 0
+        self.SE_counter = 0
         self.magic_rejects = 0              #rejected attempts of the magic state factory in _prep_magic_A()
 
         self.preselection_flag = False      #stays False, a fired initialization flag is corrected in _verify_prep()
@@ -751,7 +752,7 @@ class Steane7q:
 
 ################################# Neues FTQEC Procol based on arxiv:1708.02246, page 5, "Flag 1-FTEC Protocol" ##########################
     def flagsyndrome(self, pos: int):
-        self.qec_counter += 1
+        self.SE_counter += 1
         flags = ClassicalRegister(6)
         self.qc.add_register(flags)
         anc = self.qc.num_qubits - 1
@@ -916,7 +917,7 @@ class Steane7q:
     def syndrome(self, pos: int):
         #unflagged syndrome measurement, measure only. The outcome is read out classically (so it can be
         #fed into a lookup table) instead of being corrected in the circuit like in qec().
-        self.qec_counter += 1
+        self.qec_counter += 1; self.SE_counter += 1
         anc = self.qc.num_qubits - 1
         self.qc.reset(anc)
         ##################################Z-Stabilizers##########################################
