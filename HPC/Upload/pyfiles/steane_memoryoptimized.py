@@ -321,13 +321,18 @@ def gates(qc:QuantumCircuit):
     return sum(hmm.values())
 
 def gate_depth_count(qc:QuantumCircuit):
-    hmm = dict(qc.count_ops())
-    # hmm["reset"] = 0
-    # hmm["measure"] = 0
-    hmm["if_else"] = 0
-    hmm["id"] = 0
-    hmm["swap"] = 0
-    return (sum(hmm.values()), qc.depth())
+    # hmm = dict(qc.count_ops())
+    # # hmm["reset"] = 0
+    # # hmm["measure"] = 0
+    # hmm["if_else"] = 0
+    # hmm["id"] = 0
+    # hmm["swap"] = 0
+    # return (sum(hmm.values()), qc.depth())
+
+    EXCLUDE = {"reset","id", "swap", "barrier"}  # add "measure", "if_else", ... as needed
+    keep = lambda inst: inst.operation.name not in EXCLUDE
+    circ = getattr(qc, "circuit", qc)
+    return circ.size(filter_function=keep), circ.depth(filter_function=keep)
 
 def convert(bin: str):                  #konvertiert den bitstring in decimal, e.g. 0110 = 0.375
     k = list(bin)
@@ -349,7 +354,7 @@ def avg7_ramsey(iter: int, noise: float, qec = False, k = 1, bias = 0, path = ""
         for line in file:
             a.append(list(map(str, line.strip().split(","))))
     
-    y = 0; howmanyangles = 1
+    y = 0; howmanyangles = 7
     y_list, bruh1 = [], []
     for _ in range(k):
         for o in range(howmanyangles):
