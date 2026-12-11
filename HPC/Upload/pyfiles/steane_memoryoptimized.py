@@ -354,7 +354,7 @@ def avg7_ramsey(iter: int, noise: float, qec = False, k = 1, bias = 0, path = ""
         for line in file:
             a.append(list(map(str, line.strip().split(","))))
     
-    y = 0; howmanyangles = 7
+    y = 0; howmanyangles = 1
     y_list, bruh1 = [], []
     for _ in range(k):
         for o in range(howmanyangles):

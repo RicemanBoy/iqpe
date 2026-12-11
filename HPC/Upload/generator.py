@@ -1,4 +1,4 @@
-N=1000
+N=2000
 
 for i in range(N):
     file=open('{}.py'.format(i), 'a')
@@ -12,7 +12,7 @@ for i in range(N):
     file.write('#!/bin/bash -l \n')
     file.write('#SBATCH --ntasks=1 \n')
     file.write('#SBATCH --cpus-per-task=2 \n')
-    file.write('#SBATCH --time=00:59:59 \n')
+    file.write('#SBATCH --time=00:30:59 \n')
     file.write('#SBATCH --job-name=MScDustin{} \n'.format(i))
     file.write('#SBATCH --export=NONE \n')
     file.write('unset SLURM_EXPORT_ENV \n')
