@@ -16,23 +16,23 @@ def gen_data(name):                           #code OG
     err, err_qec = [], []
 
 ############################################################################################################################
-    # for r in p:  
-    #     y_list = c_opt.avg7_RZ_ramsey_htoff(3, 3, r, qec = True, k = 1, bias = -1e2, short=True)        
-    #     y.append(np.mean(y_list)), err.append(np.std(y_list))
-    #     # y1_list = c.avg7_RZ_ramsey_htoff(3, 3, r, qec = True, k = 1, bias = -1e99, short=True)      
-    #     # y_qec.append(np.mean(y1_list)), err_qec.append(np.std(y1_list))
-
-    # # data = np.array((p, y, y_qec, err, err_qec))
-    # data = np.array((p, y, err))
-    # np.savetxt("opt_d3_rz_short_newshorqec_1e2_steane_2k{}.txt".format(name), data, delimiter=",")
-############################################################################################################################
     for r in p:  
-            y_list = s_opt.avg7_ramsey(3, r, qec = True, k = 1, bias = 0, denseqec=False)  
-            y.append(np.mean(y_list)), err.append(np.std(y_list))
-            # y1_list = s.avg7_ramsey("steane", 3, r, qec = True, k = 1, bias = 0, post = True)
-            # y_qec.append(np.mean(y1_list)), err_qec.append(np.std(y1_list))
-    
+        y_list = c_opt.avg7_RZ_ramsey_htoff(3, 3, r, qec = True, k = 1, bias = 0, short=True)        
+        y.append(np.mean(y_list)), err.append(np.std(y_list))
+        # y1_list = c.avg7_RZ_ramsey_htoff(3, 3, r, qec = True, k = 1, bias = -1e99, short=True)      
+        # y_qec.append(np.mean(y1_list)), err_qec.append(np.std(y1_list))
+
+    # data = np.array((p, y, y_qec, err, err_qec))
     data = np.array((p, y, err))
+    np.savetxt("opt_d3_rz_short_newshorqec_nobias_steane_2k{}.txt".format(name), data, delimiter=",")
+############################################################################################################################
+    # for r in p:  
+    #         y_list = s_opt.avg7_ramsey(3, r, qec = True, k = 1, bias = 0, denseqec=False)  
+    #         y.append(np.mean(y_list)), err.append(np.std(y_list))
+    #         # y1_list = s.avg7_ramsey("steane", 3, r, qec = True, k = 1, bias = 0, post = True)
+    #         # y_qec.append(np.mean(y1_list)), err_qec.append(np.std(y1_list))
+    
     # data = np.array((p, y, err))
-    np.savetxt("opt_steane_master_cross_2k{}.txt".format(name), data, delimiter=",")
+    # # data = np.array((p, y, err))
+    # np.savetxt("opt_steane_master_cross_2k{}.txt".format(name), data, delimiter=",")
     
