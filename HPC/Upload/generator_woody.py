@@ -15,7 +15,7 @@ for i in range(N):
     with open('job{}.script'.format(i), 'w') as file:
         file.write('#!/bin/bash -l\n')
         file.write('#SBATCH --ntasks=1\n')
-        file.write('#SBATCH --cpus-per-task=8\n')
+        file.write('#SBATCH --cpus-per-task=4\n')
         file.write('#SBATCH --time=23:59:59\n')
         file.write('#SBATCH --job-name=MScDustin{}\n'.format(i))
         file.write('#SBATCH --export=NONE\n')
